@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Chaque utilisateur (anonyme) ne peut lire/écrire QUE ses propres données
+    match /users/{uid}/data/{doc} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Les prix scrapés sont publics en lecture, écrits seulement par le scraper
+    // (via la clé de service Admin SDK, qui contourne ces règles)
+    match /prices_raw/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

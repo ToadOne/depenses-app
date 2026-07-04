@@ -1,0 +1,28 @@
+name: Mise à jour quotidienne des prix
+
+on:
+  schedule:
+    # 09:00 UTC = 05:00 (heure d'été) / 04:00 (heure d'hiver) au Québec
+    # Ajuste selon l'heure à laquelle tu veux que ça tourne
+    - cron: '0 9 * * *'
+  workflow_dispatch: {} # permet de le lancer manuellement depuis l'onglet Actions
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer les dépendances
+        working-directory: ./scraper
+        run: npm install
+
+      - name: Lancer le scraper
+        working-directory: ./scraper
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: npm start
